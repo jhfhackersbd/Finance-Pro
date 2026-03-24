@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinancePro | Accounts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="sidebar glass h-screen sticky top-0 flex flex-col z-20" id="sidebar">
+        <div class="p-6 flex items-center justify-between">
+            <h1 class="text-xl font-bold gradient-text sidebar-text">FINANCEPRO</h1>
+            <button id="toggleSidebar" class="text-gray-400 hover:text-white"><i class="fas fa-bars"></i></button>
+        </div>
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+            <a href="/dashboard" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-th-large w-6"></i><span class="sidebar-text">Dashboard</span></a>
+            <a href="/income" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-wallet w-6"></i><span class="sidebar-text">Income</span></a>
+            <a href="/expense" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-receipt w-6"></i><span class="sidebar-text">Expense</span></a>
+            <a href="/accounts" class="sidebar-item active flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-university w-6"></i><span class="sidebar-text">Accounts</span></a>
+            <a href="/credit-cards" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-credit-card w-6"></i><span class="sidebar-text">Credit Cards</span></a>
+            <a href="/contacts" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-address-book w-6"></i><span class="sidebar-text">Contacts</span></a>
+            <a href="/report" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-chart-line w-6"></i><span class="sidebar-text">Reports</span></a>
+            <a href="/backup" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-database w-6"></i><span class="sidebar-text">Backup</span></a>
+            <a href="/admin" class="sidebar-item flex items-center gap-4 p-3 rounded-xl" id="adminLink" style="display: none;"><i class="fas fa-user-shield w-6"></i><span class="sidebar-text">Admin Panel</span></a>
+        </nav>
+        <div class="p-4 border-t border-white/10">
+            <a href="/profile" class="flex items-center gap-3 p-2 hover:bg-white/5 rounded-xl transition-colors">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User" class="w-10 h-10 rounded-full border-2 border-primary">
+                <div class="sidebar-text overflow-hidden">
+                    <p id="userName" class="font-semibold truncate">User Name</p>
+                    <p id="userRole" class="text-xs text-gray-400 capitalize">Role</p>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-8">
+        <header class="flex justify-between items-center mb-12">
+            <h2 class="text-3xl font-bold">Financial Accounts</h2>
+            <button onclick="openModal()" class="px-6 py-3 bg-primary text-black font-bold rounded-xl hover:scale-105 transition-transform">
+                <i class="fas fa-plus mr-2"></i> New Account
+            </button>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="accountsGrid">
+            <!-- Accounts will be loaded here -->
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="accountModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="glass w-full max-w-lg p-8 rounded-3xl relative" data-aos="zoom-in">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            <h3 class="text-2xl font-bold mb-6">Add New Account</h3>
+            <form id="accountForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Account Name</label>
+                    <input type="text" name="name" required placeholder="e.g. Dutch Bangla Bank, Cash Wallet" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Account Type</label>
+                    <select name="type" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                        <option value="Bank">Bank</option>
+                        <option value="Mobile Banking">Mobile Banking</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Investment">Investment</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Initial Balance</label>
+                    <input type="number" name="balance" required step="0.01" value="0" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                </div>
+                <button type="submit" class="w-full py-4 bg-primary text-black font-bold rounded-xl hover:scale-105 transition-transform">CREATE ACCOUNT</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        AOS.init();
+
+        function openModal() {
+            document.getElementById('accountModal').classList.remove('hidden');
+        }
+        function closeModal() {
+            document.getElementById('accountModal').classList.add('hidden');
+        }
+
+        async function fetchAccounts() {
+            const res = await fetch('/api/accounts');
+            const accounts = await res.json();
+            const grid = document.getElementById('accountsGrid');
+            grid.innerHTML = accounts.map(a => `
+                <div class="glass p-8 rounded-3xl border border-white/10 hover:border-primary/50 transition-all group" data-aos="fade-up">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="p-4 bg-primary/10 rounded-2xl text-primary">
+                            <i class="fas ${a.type === 'Bank' ? 'fa-university' : a.type === 'Mobile Banking' ? 'fa-mobile-alt' : 'fa-wallet'} text-2xl"></i>
+                        </div>
+                        <span class="text-xs text-gray-500 uppercase tracking-widest">${a.type}</span>
+                    </div>
+                    <h4 class="text-xl font-bold mb-2">${a.name}</h4>
+                    <p class="text-3xl font-bold text-primary">${formatCurrency(a.balance)}</p>
+                    <div class="mt-6 pt-6 border-t border-white/5 flex justify-between">
+                        <button onclick="deleteAccount(${a.id})" class="text-gray-500 hover:text-red-500 transition-colors"><i class="fas fa-trash-alt"></i></button>
+                        <button class="text-gray-500 hover:text-white transition-colors"><i class="fas fa-edit"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function deleteAccount(id) {
+            if (confirm('Are you sure you want to delete this account?')) {
+                const res = await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
+                if (res.ok) fetchAccounts();
+            }
+        }
+
+        document.getElementById('accountForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const res = await fetch('/api/accounts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (res.ok) {
+                closeModal();
+                fetchAccounts();
+            } else {
+                const err = await res.json();
+                alert('Error: ' + (err.error || 'Failed to create account'));
+            }
+        };
+
+        fetchAccounts();
+    </script>
+</body>
+</html>

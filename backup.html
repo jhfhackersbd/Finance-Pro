@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinancePro | Backup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="sidebar glass h-screen sticky top-0 flex flex-col z-20" id="sidebar">
+        <div class="p-6 flex items-center justify-between">
+            <h1 class="text-xl font-bold gradient-text sidebar-text">FINANCEPRO</h1>
+            <button id="toggleSidebar" class="text-gray-400 hover:text-white"><i class="fas fa-bars"></i></button>
+        </div>
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+            <a href="/dashboard" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-th-large w-6"></i><span class="sidebar-text">Dashboard</span></a>
+            <a href="/income" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-wallet w-6"></i><span class="sidebar-text">Income</span></a>
+            <a href="/expense" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-receipt w-6"></i><span class="sidebar-text">Expense</span></a>
+            <a href="/accounts" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-university w-6"></i><span class="sidebar-text">Accounts</span></a>
+            <a href="/credit-cards" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-credit-card w-6"></i><span class="sidebar-text">Credit Cards</span></a>
+            <a href="/contacts" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-address-book w-6"></i><span class="sidebar-text">Contacts</span></a>
+            <a href="/report" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-chart-line w-6"></i><span class="sidebar-text">Reports</span></a>
+            <a href="/backup" class="sidebar-item active flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-database w-6"></i><span class="sidebar-text">Backup</span></a>
+            <a href="/admin" class="sidebar-item flex items-center gap-4 p-3 rounded-xl" id="adminLink" style="display: none;"><i class="fas fa-user-shield w-6"></i><span class="sidebar-text">Admin Panel</span></a>
+        </nav>
+        <div class="p-4 border-t border-white/10">
+            <a href="/profile" class="flex items-center gap-3 p-2 hover:bg-white/5 rounded-xl transition-colors">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User" class="w-10 h-10 rounded-full border-2 border-primary">
+                <div class="sidebar-text overflow-hidden">
+                    <p id="userName" class="font-semibold truncate">User Name</p>
+                    <p id="userRole" class="text-xs text-gray-400 capitalize">Role</p>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-8 flex flex-col items-center justify-center">
+        <div class="max-w-2xl w-full text-center" data-aos="zoom-in">
+            <div class="w-24 h-24 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-8 text-primary text-4xl">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h2 class="text-4xl font-bold mb-4">Data Security & Backup</h2>
+            <p class="text-gray-400 mb-12">Keep your financial data safe. Download a full backup of your database or restore from a previous file.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="glass p-8 rounded-3xl border border-white/10 hover:border-primary/50 transition-all">
+                    <i class="fas fa-download text-3xl text-primary mb-6"></i>
+                    <h3 class="text-xl font-bold mb-2">Download Backup</h3>
+                    <p class="text-sm text-gray-500 mb-6">Export all your data into a secure .db file.</p>
+                    <a href="/api/backup/download" class="block w-full py-4 bg-primary text-black font-bold rounded-xl hover:scale-105 transition-transform">DOWNLOAD NOW</a>
+                </div>
+
+                <div class="glass p-8 rounded-3xl border border-white/10 hover:border-red-500/50 transition-all">
+                    <i class="fas fa-upload text-3xl text-red-500 mb-6"></i>
+                    <h3 class="text-xl font-bold mb-2">Restore Data</h3>
+                    <p class="text-sm text-gray-500 mb-6">Upload a previously downloaded .db file.</p>
+                    <button onclick="document.getElementById('backupInput').click()" class="w-full py-4 bg-red-500 text-white font-bold rounded-xl hover:scale-105 transition-transform">UPLOAD & RESTORE</button>
+                    <input type="file" id="backupInput" class="hidden" accept=".db" onchange="restoreBackup(this)">
+                </div>
+            </div>
+
+            <div class="mt-12 p-6 bg-yellow-500/10 border border-yellow-500/30 rounded-2xl flex items-start gap-4 text-left">
+                <i class="fas fa-exclamation-triangle text-yellow-500 mt-1"></i>
+                <div>
+                    <p class="text-yellow-500 font-bold mb-1">Warning</p>
+                    <p class="text-sm text-gray-400">Restoring data will overwrite all your current information. This action cannot be undone. Please ensure you have a backup of your current data before proceeding.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        AOS.init();
+
+        async function restoreBackup(input) {
+            if (input.files && input.files[0]) {
+                if (confirm('Are you absolutely sure? This will overwrite your current data!')) {
+                    const formData = new FormData();
+                    formData.append('backup', input.files[0]);
+                    
+                    const res = await fetch('/api/backup/restore', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (res.ok) {
+                        alert('Database restored successfully! The application will now reload.');
+                        window.location.reload();
+                    } else {
+                        alert('Failed to restore database.');
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

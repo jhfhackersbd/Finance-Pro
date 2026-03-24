@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Cards - Finance Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white h-screen border-r border-gray-200 flex flex-col fixed left-0 top-0 z-50">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold text-emerald-600">Finance Pro</h1>
+            </div>
+            <nav class="flex-1 px-4 space-y-2">
+                <a href="/dashboard" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 text-gray-600">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/income" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 text-gray-600">
+                    <i class="fas fa-hand-holding-dollar"></i>
+                    <span>Income</span>
+                </a>
+                <a href="/expense" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 text-gray-600">
+                    <i class="fas fa-money-bill-transfer"></i>
+                    <span>Expense</span>
+                </a>
+                <a href="/accounts" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 text-gray-600">
+                    <i class="fas fa-wallet"></i>
+                    <span>Accounts</span>
+                </a>
+                <a href="/credit-cards" class="flex items-center space-x-3 p-3 rounded-xl bg-emerald-50 text-emerald-600 font-semibold">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Credit Cards</span>
+                </a>
+                <a href="/credit-card-reports" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 text-gray-600">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>CC Reports</span>
+                </a>
+                <a href="/contacts" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 text-gray-600">
+                    <i class="fas fa-users"></i>
+                    <span>Contacts</span>
+                </a>
+                <a href="/report" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 text-gray-600">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="/backup" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 text-gray-600">
+                    <i class="fas fa-database"></i>
+                    <span>Backup</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-gray-100">
+                <button onclick="handleLogout()" class="flex items-center space-x-3 p-3 w-full rounded-xl text-red-500 hover:bg-red-50 transition">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 p-8 overflow-y-auto">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold text-slate-800">Credit Card Management</h2>
+                <div class="space-x-2">
+                    <button onclick="openModal('addCardModal')" class="btn btn-primary">
+                        <i class="fas fa-plus mr-2"></i> Add Card
+                    </button>
+                    <button onclick="openModal('purchaseModal')" class="btn btn-secondary">
+                        <i class="fas fa-shopping-bag mr-2"></i> Add Purchase
+                    </button>
+                    <button onclick="openModal('paymentModal')" class="btn btn-accent">
+                        <i class="fas fa-money-bill-wave mr-2"></i> Make Payment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="card bg-white p-6 shadow-sm border-l-4 border-emerald-500">
+                    <p class="text-sm text-gray-500 uppercase font-semibold">Total Limit</p>
+                    <h3 id="total-limit" class="text-2xl font-bold text-slate-800">৳0.00</h3>
+                </div>
+                <div class="card bg-white p-6 shadow-sm border-l-4 border-red-500">
+                    <p class="text-sm text-gray-500 uppercase font-semibold">Total Outstanding</p>
+                    <h3 id="total-outstanding" class="text-2xl font-bold text-slate-800">৳0.00</h3>
+                </div>
+                <div class="card bg-white p-6 shadow-sm border-l-4 border-blue-500">
+                    <p class="text-sm text-gray-500 uppercase font-semibold">Available Credit</p>
+                    <h3 id="total-available" class="text-2xl font-bold text-slate-800">৳0.00</h3>
+                </div>
+                <div class="card bg-white p-6 shadow-sm border-l-4 border-amber-500">
+                    <p class="text-sm text-gray-500 uppercase font-semibold">Total Min Due</p>
+                    <h3 id="total-min-due" class="text-2xl font-bold text-slate-800">৳0.00</h3>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div id="alerts-container" class="mb-8 space-y-2"></div>
+
+            <!-- Card List -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="card bg-white p-6 shadow-sm">
+                    <h3 class="text-lg font-bold mb-4">My Credit Cards</h3>
+                    <div id="card-list" class="space-y-4">
+                        <!-- Cards will be loaded here -->
+                    </div>
+                </div>
+
+                <div class="card bg-white p-6 shadow-sm">
+                    <h3 class="text-lg font-bold mb-4">Outstanding vs Limit</h3>
+                    <canvas id="creditChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card bg-white p-6 shadow-sm mt-8">
+                <h3 class="text-lg font-bold mb-4">Recent Credit Transactions</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-gray-500 border-b">
+                                <th class="pb-3">Date</th>
+                                <th class="pb-3">Card</th>
+                                <th class="pb-3">Type</th>
+                                <th class="pb-3">Purpose</th>
+                                <th class="pb-3 text-right">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cc-transactions-table">
+                            <!-- Transactions loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Card Modal -->
+    <div id="addCardModal" class="modal fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 w-full max-w-md">
+            <h3 class="text-xl font-bold mb-6">Add New Credit Card</h3>
+            <form id="addCardForm" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Card Name</label>
+                        <input type="text" name="card_name" class="input" required placeholder="e.g. My Visa">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Card Number</label>
+                        <input type="text" name="card_number" class="input" placeholder="Last 4 digits">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Bank Name</label>
+                        <input type="text" name="bank_name" class="input" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Card Type</label>
+                        <select name="card_type" class="input">
+                            <option value="Visa">Visa</option>
+                            <option value="MasterCard">MasterCard</option>
+                            <option value="Amex">Amex</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Credit Limit</label>
+                    <input type="number" name="credit_limit" class="input" required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Billing Date (Day)</label>
+                        <input type="number" name="billing_date" class="input" min="1" max="31" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Due Date (Day)</label>
+                        <input type="number" name="due_date" class="input" min="1" max="31" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Minimum Payment</label>
+                    <input type="number" name="minimum_payment" class="input" value="0">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('addCardModal')" class="btn bg-gray-200 text-gray-700">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Card</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div id="purchaseModal" class="modal fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 w-full max-w-md">
+            <h3 class="text-xl font-bold mb-6">Record Purchase</h3>
+            <form id="purchaseForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Select Card</label>
+                    <select name="card_id" id="purchase-card-select" class="input" required></select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Date</label>
+                        <input type="date" name="date" class="input" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Amount</label>
+                        <input type="number" name="amount" class="input" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Category</label>
+                    <select name="purpose" class="input">
+                        <option value="Shopping">Shopping</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Food">Food</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Bills">Bills</option>
+                        <option value="Business">Business</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Note</label>
+                    <input type="text" name="note" class="input">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('purchaseModal')" class="btn bg-gray-200 text-gray-700">Cancel</button>
+                    <button type="submit" class="btn btn-secondary">Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 w-full max-w-md">
+            <h3 class="text-xl font-bold mb-6">Make Card Payment</h3>
+            <form id="paymentForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Select Card</label>
+                    <select name="card_id" id="payment-card-select" class="input" required></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Pay From Account</label>
+                    <select name="account_id" id="payment-account-select" class="input" required></select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Date</label>
+                        <input type="date" name="date" class="input" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Amount</label>
+                        <input type="number" name="amount" class="input" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Note</label>
+                    <input type="text" name="note" class="input" placeholder="e.g. Monthly payment">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('paymentModal')" class="btn bg-gray-200 text-gray-700">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Pay Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadCreditCards();
+            loadCreditSummary();
+            loadAccountsForSelect('payment-account-select');
+            
+            document.getElementById('addCardForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const data = Object.fromEntries(formData.entries());
+                const res = await fetch('/api/credit-cards', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    showToast('Card added successfully');
+                    closeModal('addCardModal');
+                    loadCreditCards();
+                    loadCreditSummary();
+                }
+            });
+
+            document.getElementById('purchaseForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const data = Object.fromEntries(formData.entries());
+                const res = await fetch('/api/credit-cards/purchase', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    showToast('Purchase recorded');
+                    closeModal('purchaseModal');
+                    loadCreditCards();
+                    loadCreditSummary();
+                }
+            });
+
+            document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const data = Object.fromEntries(formData.entries());
+                const res = await fetch('/api/credit-cards/payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    showToast('Payment recorded');
+                    closeModal('paymentModal');
+                    loadCreditCards();
+                    loadCreditSummary();
+                } else {
+                    const err = await res.json();
+                    showToast(err.error, 'error');
+                }
+            });
+        });
+
+        async function loadCreditCards() {
+            const res = await fetch('/api/credit-cards');
+            const cards = await res.json();
+            const list = document.getElementById('card-list');
+            const purchaseSelect = document.getElementById('purchase-card-select');
+            const paymentSelect = document.getElementById('payment-card-select');
+            const alertsContainer = document.getElementById('alerts-container');
+            
+            list.innerHTML = '';
+            purchaseSelect.innerHTML = '<option value="">Select Card</option>';
+            paymentSelect.innerHTML = '<option value="">Select Card</option>';
+            alertsContainer.innerHTML = '';
+
+            const chartLabels = [];
+            const chartOutstanding = [];
+            const chartLimit = [];
+
+            cards.forEach(card => {
+                const available = card.credit_limit - card.outstanding;
+                const usagePercent = (card.outstanding / card.credit_limit) * 100;
+                
+                chartLabels.push(card.card_name);
+                chartOutstanding.push(card.outstanding);
+                chartLimit.push(card.credit_limit);
+
+                // Alerts
+                const today = new Date().getDate();
+                if (Math.abs(card.due_date - today) <= 3) {
+                    addAlert(`Due date for ${card.card_name} is approaching (Day ${card.due_date})`, 'warning');
+                }
+                if (usagePercent >= 80) {
+                    addAlert(`High usage on ${card.card_name} (${usagePercent.toFixed(1)}%)`, 'error');
+                }
+
+                list.innerHTML += `
+                    <div class="p-4 border rounded-xl hover:shadow-md transition bg-slate-50">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h4 class="font-bold text-slate-800">${card.card_name}</h4>
+                                <p class="text-xs text-gray-500">${card.bank_name} | ${card.card_type}</p>
+                            </div>
+                            <span class="px-2 py-1 rounded text-xs font-bold ${card.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+                                ${card.status}
+                            </span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">Outstanding</span>
+                                <span class="font-bold text-red-600">৳${card.outstanding.toLocaleString()}</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500">Available</span>
+                                <span class="font-bold text-emerald-600">৳${available.toLocaleString()}</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-1.5 mt-2">
+                                <div class="bg-emerald-500 h-1.5 rounded-full" style="width: ${Math.min(usagePercent, 100)}%"></div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t grid grid-cols-2 gap-2 text-[10px] text-gray-500">
+                            <div>Billing: Day ${card.billing_date}</div>
+                            <div>Due: Day ${card.due_date}</div>
+                        </div>
+                    </div>
+                `;
+
+                purchaseSelect.innerHTML += `<option value="${card.id}">${card.card_name}</option>`;
+                paymentSelect.innerHTML += `<option value="${card.id}">${card.card_name}</option>`;
+            });
+
+            updateChart(chartLabels, chartOutstanding, chartLimit);
+        }
+
+        async function loadCreditSummary() {
+            const res = await fetch('/api/credit-cards/summary');
+            const summary = await res.json();
+            document.getElementById('total-limit').innerText = `৳${(summary.total_limit || 0).toLocaleString()}`;
+            document.getElementById('total-outstanding').innerText = `৳${(summary.total_outstanding || 0).toLocaleString()}`;
+            document.getElementById('total-available').innerText = `৳${((summary.total_limit || 0) - (summary.total_outstanding || 0)).toLocaleString()}`;
+            document.getElementById('total-min-due').innerText = `৳${(summary.total_min_due || 0).toLocaleString()}`;
+        }
+
+        function addAlert(msg, type) {
+            const container = document.getElementById('alerts-container');
+            const color = type === 'warning' ? 'amber' : 'red';
+            container.innerHTML += `
+                <div class="p-3 bg-${color}-50 border-l-4 border-${color}-500 text-${color}-700 text-sm flex items-center">
+                    <i class="fas ${type === 'warning' ? 'fa-exclamation-triangle' : 'fa-exclamation-circle'} mr-2"></i>
+                    ${msg}
+                </div>
+            `;
+        }
+
+        let creditChart;
+        function updateChart(labels, outstanding, limits) {
+            const ctx = document.getElementById('creditChart').getContext('2d');
+            if (creditChart) creditChart.destroy();
+            creditChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Outstanding',
+                            data: outstanding,
+                            backgroundColor: '#ef4444'
+                        },
+                        {
+                            label: 'Limit',
+                            data: limits,
+                            backgroundColor: '#10b981'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

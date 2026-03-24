@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinancePro | Credit Cards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .card-chip {
+            width: 40px;
+            height: 30px;
+            background: linear-gradient(135deg, #ffd700, #b8860b);
+            border-radius: 5px;
+            position: relative;
+        }
+        .card-chip::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            border: 1px solid rgba(0,0,0,0.2);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="sidebar glass h-screen sticky top-0 flex flex-col z-20" id="sidebar">
+        <div class="p-6 flex items-center justify-between">
+            <h1 class="text-xl font-bold gradient-text sidebar-text">FINANCEPRO</h1>
+            <button id="toggleSidebar" class="text-gray-400 hover:text-white"><i class="fas fa-bars"></i></button>
+        </div>
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+            <a href="/dashboard" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-th-large w-6"></i><span class="sidebar-text">Dashboard</span></a>
+            <a href="/income" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-wallet w-6"></i><span class="sidebar-text">Income</span></a>
+            <a href="/expense" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-receipt w-6"></i><span class="sidebar-text">Expense</span></a>
+            <a href="/accounts" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-university w-6"></i><span class="sidebar-text">Accounts</span></a>
+            <a href="/credit-cards" class="sidebar-item active flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-credit-card w-6"></i><span class="sidebar-text">Credit Cards</span></a>
+            <a href="/contacts" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-address-book w-6"></i><span class="sidebar-text">Contacts</span></a>
+            <a href="/report" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-chart-line w-6"></i><span class="sidebar-text">Reports</span></a>
+            <a href="/backup" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-database w-6"></i><span class="sidebar-text">Backup</span></a>
+            <a href="/admin" class="sidebar-item flex items-center gap-4 p-3 rounded-xl" id="adminLink" style="display: none;"><i class="fas fa-user-shield w-6"></i><span class="sidebar-text">Admin Panel</span></a>
+        </nav>
+        <div class="p-4 border-t border-white/10">
+            <a href="/profile" class="flex items-center gap-3 p-2 hover:bg-white/5 rounded-xl transition-colors">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User" class="w-10 h-10 rounded-full border-2 border-primary">
+                <div class="sidebar-text overflow-hidden">
+                    <p id="userName" class="font-semibold truncate">User Name</p>
+                    <p id="userRole" class="text-xs text-gray-400 capitalize">Role</p>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-8">
+        <header class="flex justify-between items-center mb-12">
+            <h2 class="text-3xl font-bold">Credit Cards</h2>
+            <div class="flex gap-4">
+                <button onclick="openTransactionModal()" class="px-6 py-3 bg-red-500 text-white font-bold rounded-xl hover:scale-105 transition-transform">
+                    <i class="fas fa-receipt mr-2"></i> Add Transaction
+                </button>
+                <button onclick="openModal()" class="px-6 py-3 bg-primary text-black font-bold rounded-xl hover:scale-105 transition-transform">
+                    <i class="fas fa-plus mr-2"></i> New Card
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12" id="cardsGrid">
+            <!-- Cards will be loaded here -->
+        </div>
+
+        <h3 class="text-2xl font-bold mb-6">Recent Card Transactions</h3>
+        <div class="glass rounded-3xl overflow-hidden" data-aos="fade-up">
+            <table class="w-full text-left">
+                <thead class="bg-white/5 border-b border-white/10">
+                    <tr>
+                        <th class="p-6">Date</th>
+                        <th class="p-6">Card</th>
+                        <th class="p-6">Description</th>
+                        <th class="p-6">Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTableBody">
+                    <!-- Data will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- New Card Modal -->
+    <div id="cardModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="glass w-full max-w-lg p-8 rounded-3xl relative" data-aos="zoom-in">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            <h3 class="text-2xl font-bold mb-6" id="modalTitle">Add New Credit Card</h3>
+            <form id="cardForm" class="space-y-4">
+                <input type="hidden" name="id" id="cardId">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Card Holder Name</label>
+                        <input type="text" name="card_name" required placeholder="e.g. JAHID HASAN" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Bank Name</label>
+                        <input type="text" name="bank_name" required placeholder="e.g. City Bank" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Card Number (Last 4)</label>
+                        <input type="text" name="card_number" required maxlength="4" placeholder="1234" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Card Type</label>
+                        <select name="card_type" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                            <option value="Visa">Visa</option>
+                            <option value="Mastercard">Mastercard</option>
+                            <option value="Amex">Amex</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Expiry Date</label>
+                        <input type="text" name="expiry" required placeholder="MM/YY" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Credit Limit</label>
+                        <input type="number" name="credit_limit" required step="0.01" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Billing Date (Day)</label>
+                        <input type="number" name="billing_date" required min="1" max="31" placeholder="e.g. 15" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Due Date (Day)</label>
+                        <input type="number" name="due_date" required min="1" max="31" placeholder="e.g. 5" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                    </div>
+                </div>
+                <button type="submit" id="submitBtn" class="w-full py-4 bg-primary text-black font-bold rounded-xl hover:scale-105 transition-transform">ADD CARD</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Transaction Modal -->
+    <div id="transactionModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="glass w-full max-w-lg p-8 rounded-3xl relative" data-aos="zoom-in">
+            <button onclick="closeTransactionModal()" class="absolute top-6 right-6 text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            <h3 class="text-2xl font-bold mb-6 text-red-500">Card Transaction</h3>
+            <form id="transactionForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Select Card</label>
+                    <select id="cardSelect" name="card_id" required class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                        <!-- Cards will be loaded here -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Date</label>
+                    <input type="date" name="date" required class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Description</label>
+                    <input type="text" name="description" required placeholder="e.g. Restaurant, Online Shop" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Amount</label>
+                    <input type="number" name="amount" required step="0.01" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                </div>
+                <button type="submit" class="w-full py-4 bg-red-500 text-white font-bold rounded-xl hover:scale-105 transition-transform">RECORD TRANSACTION</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let allCards = [];
+        AOS.init();
+
+        function openModal(card = null) {
+            const modal = document.getElementById('cardModal');
+            const form = document.getElementById('cardForm');
+            const title = document.getElementById('modalTitle');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            modal.classList.remove('hidden');
+            form.reset();
+            
+            if (card) {
+                title.innerText = 'Edit Credit Card';
+                submitBtn.innerText = 'UPDATE CARD';
+                document.getElementById('cardId').value = card.id;
+                form.card_name.value = card.card_name || '';
+                form.bank_name.value = card.bank_name || '';
+                form.card_number.value = card.card_number || '';
+                form.card_type.value = card.card_type || 'Visa';
+                form.expiry.value = card.last_payment_date || '';
+                form.credit_limit.value = card.credit_limit || 0;
+                form.billing_date.value = card.billing_date || 1;
+                form.due_date.value = card.due_date || 1;
+            } else {
+                title.innerText = 'Add New Credit Card';
+                submitBtn.innerText = 'ADD CARD';
+                document.getElementById('cardId').value = '';
+            }
+        }
+        
+        function editCard(index) {
+            openModal(allCards[index]);
+        }
+        function closeModal() { document.getElementById('cardModal').classList.add('hidden'); }
+        function openTransactionModal() { 
+            document.getElementById('transactionModal').classList.remove('hidden');
+            loadCardOptions();
+        }
+        function closeTransactionModal() { document.getElementById('transactionModal').classList.add('hidden'); }
+
+        async function loadCardOptions() {
+            const res = await fetch('/api/credit-cards');
+            const cards = await res.json();
+            const select = document.getElementById('cardSelect');
+            select.innerHTML = cards.map(c => `<option value="${c.id}">${c.card_name} (**** ${c.card_number})</option>`).join('');
+        }
+
+        function getCardColor(bank) {
+            const b = bank.toLowerCase();
+            if (b.includes('city')) return 'from-red-900 to-black';
+            if (b.includes('dutch') || b.includes('dbbl')) return 'from-blue-900 to-orange-900';
+            if (b.includes('ebl')) return 'from-blue-800 to-yellow-900';
+            if (b.includes('brac')) return 'from-blue-700 to-yellow-800';
+            if (b.includes('standard')) return 'from-blue-900 to-red-900';
+            if (b.includes('scb') || b.includes('chartered')) return 'from-green-900 to-blue-900';
+            return 'from-gray-800 to-black';
+        }
+
+        function getCardTypeIcon(type) {
+            if (type === 'Visa') return 'fab fa-cc-visa';
+            if (type === 'Mastercard') return 'fab fa-cc-mastercard';
+            if (type === 'Amex') return 'fab fa-cc-amex';
+            return 'fas fa-credit-card';
+        }
+
+        async function fetchCards() {
+            try {
+                const res = await fetch('/api/credit-cards');
+                allCards = await res.json();
+                const grid = document.getElementById('cardsGrid');
+                
+                const today = new Date().getDate();
+                
+                grid.innerHTML = allCards.map((c, index) => {
+                    const isBillingSoon = Math.abs(c.billing_date - today) <= 2;
+                    const colorClass = getCardColor(c.bank_name);
+                    const typeIcon = getCardTypeIcon(c.card_type);
+
+                    return `
+                    <div class="relative h-64 rounded-3xl p-8 flex flex-col justify-between overflow-hidden group shadow-2xl" data-aos="flip-left">
+                        <div class="absolute inset-0 bg-gradient-to-br ${colorClass} opacity-95 group-hover:scale-105 transition-transform duration-500"></div>
+                        
+                        ${isBillingSoon ? `
+                        <div class="absolute top-4 left-1/2 -translate-x-1/2 bg-yellow-500 text-black text-[10px] font-bold px-3 py-1 rounded-full animate-bounce z-10">
+                            BILLING DATE SOON!
+                        </div>
+                        ` : ''}
+
+                        <div class="relative flex justify-between items-start">
+                            <div>
+                                <p class="text-[10px] text-white/50 uppercase tracking-widest mb-1">${c.bank_name || 'Credit Card'}</p>
+                                <h4 class="text-lg font-bold text-white">${c.card_name}</h4>
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <i class="${typeIcon} text-3xl text-white/80"></i>
+                                <div class="flex gap-2">
+                                    <button onclick="editCard(${index})" class="text-white/30 hover:text-white transition-colors"><i class="fas fa-edit text-xs"></i></button>
+                                    <button onclick="deleteCard(${c.id})" class="text-white/30 hover:text-red-500 transition-colors"><i class="fas fa-trash text-xs"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="relative">
+                            <div class="card-chip mb-4"></div>
+                            <p class="text-xl font-mono tracking-[0.3em] text-white/90">**** **** **** ${c.card_number}</p>
+                        </div>
+
+                        <div class="relative flex justify-between items-end">
+                            <div>
+                                <p class="text-[10px] text-white/50 uppercase">Outstanding</p>
+                                <p class="text-xl font-bold text-white">${formatCurrency(c.outstanding)}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] text-white/50 uppercase">Expiry</p>
+                                <p class="text-sm font-semibold text-white">${c.last_payment_date || 'MM/YY'}</p>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+                if (typeof AOS !== 'undefined') AOS.refresh();
+            } catch (err) {
+                console.error('Error fetching cards:', err);
+            }
+        }
+
+        async function deleteCard(id) {
+            if (confirm('Are you sure you want to delete this card?')) {
+                const res = await fetch(`/api/credit-cards/${id}`, { method: 'DELETE' });
+                if (res.ok) fetchCards();
+            }
+        }
+
+        async function fetchTransactions() {
+            const res = await fetch('/api/credit-cards/transactions');
+            const txs = await res.json();
+            const tbody = document.getElementById('transactionsTableBody');
+            tbody.innerHTML = txs.map(t => `
+                <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                    <td class="p-6 text-gray-400">${t.date}</td>
+                    <td class="p-6 font-semibold">${t.card_name}</td>
+                    <td class="p-6">${t.description}</td>
+                    <td class="p-6 text-red-500 font-bold">-${formatCurrency(t.amount)}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('cardForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerText;
+            submitBtn.innerText = 'SAVING...';
+            submitBtn.disabled = true;
+
+            try {
+                const formData = new FormData(e.target);
+                const data = Object.fromEntries(formData.entries());
+                const id = document.getElementById('cardId').value;
+                
+                const url = id ? `/api/credit-cards/${id}` : '/api/credit-cards';
+                const method = id ? 'PUT' : 'POST';
+
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (res.ok) { 
+                    closeModal(); 
+                    await fetchCards(); 
+                } else {
+                    const err = await res.json();
+                    alert('Error: ' + (err.error || 'Failed to save card'));
+                }
+            } catch (err) {
+                console.error('Submission error:', err);
+                alert('Connection error. Please try again.');
+            } finally {
+                submitBtn.innerText = originalText;
+                submitBtn.disabled = false;
+            }
+        };
+
+        document.getElementById('transactionForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const res = await fetch('/api/credit-cards/transactions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (res.ok) { closeTransactionModal(); fetchCards(); fetchTransactions(); }
+        };
+
+        fetchCards();
+        fetchTransactions();
+    </script>
+</body>
+</html>

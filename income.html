@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinancePro | Income</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="flex min-h-screen">
+    <!-- Sidebar (Same as Dashboard) -->
+    <aside class="sidebar glass h-screen sticky top-0 flex flex-col z-20" id="sidebar">
+        <div class="p-6 flex items-center justify-between">
+            <h1 class="text-xl font-bold gradient-text sidebar-text">FINANCEPRO</h1>
+            <button id="toggleSidebar" class="text-gray-400 hover:text-white"><i class="fas fa-bars"></i></button>
+        </div>
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+            <a href="/dashboard" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-th-large w-6"></i><span class="sidebar-text">Dashboard</span></a>
+            <a href="/income" class="sidebar-item active flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-wallet w-6"></i><span class="sidebar-text">Income</span></a>
+            <a href="/expense" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-receipt w-6"></i><span class="sidebar-text">Expense</span></a>
+            <a href="/accounts" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-university w-6"></i><span class="sidebar-text">Accounts</span></a>
+            <a href="/credit-cards" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-credit-card w-6"></i><span class="sidebar-text">Credit Cards</span></a>
+            <a href="/contacts" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-address-book w-6"></i><span class="sidebar-text">Contacts</span></a>
+            <a href="/report" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-chart-line w-6"></i><span class="sidebar-text">Reports</span></a>
+            <a href="/backup" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-database w-6"></i><span class="sidebar-text">Backup</span></a>
+            <a href="/admin" class="sidebar-item flex items-center gap-4 p-3 rounded-xl" id="adminLink" style="display: none;"><i class="fas fa-user-shield w-6"></i><span class="sidebar-text">Admin Panel</span></a>
+        </nav>
+        <div class="p-4 border-t border-white/10">
+            <a href="/profile" class="flex items-center gap-3 p-2 hover:bg-white/5 rounded-xl transition-colors">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User" class="w-10 h-10 rounded-full border-2 border-primary">
+                <div class="sidebar-text overflow-hidden">
+                    <p id="userName" class="font-semibold truncate">User Name</p>
+                    <p id="userRole" class="text-xs text-gray-400 capitalize">Role</p>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-8">
+        <header class="flex justify-between items-center mb-12">
+            <h2 class="text-3xl font-bold">Income Management</h2>
+            <button onclick="openModal()" class="px-6 py-3 bg-primary text-black font-bold rounded-xl hover:scale-105 transition-transform">
+                <i class="fas fa-plus mr-2"></i> Add Income
+            </button>
+        </header>
+
+        <div class="glass rounded-3xl overflow-hidden" data-aos="fade-up">
+            <table class="w-full text-left">
+                <thead class="bg-white/5 border-b border-white/10">
+                    <tr>
+                        <th class="p-6">Date</th>
+                        <th class="p-6">Type</th>
+                        <th class="p-6">Source</th>
+                        <th class="p-6">Account</th>
+                        <th class="p-6">Amount</th>
+                        <th class="p-6">Note</th>
+                    </tr>
+                </thead>
+                <tbody id="incomeTableBody">
+                    <!-- Data will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="incomeModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="glass w-full max-w-lg p-8 rounded-3xl relative" data-aos="zoom-in">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            <h3 class="text-2xl font-bold mb-6">Add New Income</h3>
+            <form id="incomeForm" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Date</label>
+                        <input type="date" name="date" required class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Type</label>
+                        <select name="type" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                            <option value="Personal">Personal</option>
+                            <option value="Business">Business</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Source</label>
+                    <input type="text" name="source" required placeholder="e.g. Salary, Freelance" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Account</label>
+                    <select id="accountSelect" name="account_id" required class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                        <!-- Accounts will be loaded here -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Amount</label>
+                    <input type="number" name="amount" required step="0.01" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Note</label>
+                    <textarea name="note" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white" rows="2"></textarea>
+                </div>
+                <button type="submit" class="w-full py-4 bg-primary text-black font-bold rounded-xl hover:scale-105 transition-transform">SAVE INCOME</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        AOS.init();
+
+        function openModal() {
+            document.getElementById('incomeModal').classList.remove('hidden');
+            fetchAccounts();
+        }
+        function closeModal() {
+            document.getElementById('incomeModal').classList.add('hidden');
+        }
+
+        async function fetchAccounts() {
+            const res = await fetch('/api/accounts');
+            const accounts = await res.json();
+            const select = document.getElementById('accountSelect');
+            select.innerHTML = accounts.map(a => `<option value="${a.id}">${a.name} (${a.type})</option>`).join('');
+        }
+
+        async function fetchIncome() {
+            const res = await fetch('/api/income');
+            const income = await res.json();
+            const tbody = document.getElementById('incomeTableBody');
+            tbody.innerHTML = income.map(i => `
+                <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                    <td class="p-6">${i.date}</td>
+                    <td class="p-6"><span class="px-3 py-1 rounded-full text-xs ${i.type === 'Business' ? 'bg-purple-500/20 text-purple-500' : 'bg-blue-500/20 text-blue-500'}">${i.type}</span></td>
+                    <td class="p-6 font-semibold">${i.source}</td>
+                    <td class="p-6 text-gray-400">${i.account_name}</td>
+                    <td class="p-6 text-primary font-bold">+${formatCurrency(i.amount)}</td>
+                    <td class="p-6 text-gray-500 text-sm">${i.note || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('incomeForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const res = await fetch('/api/income', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (res.ok) {
+                closeModal();
+                fetchIncome();
+            } else {
+                const err = await res.json();
+                alert('Error: ' + (err.error || 'Failed to add income'));
+            }
+        };
+
+        fetchIncome();
+    </script>
+</body>
+</html>

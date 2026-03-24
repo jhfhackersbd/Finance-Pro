@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinancePro | Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="sidebar glass h-screen sticky top-0 flex flex-col z-20" id="sidebar">
+        <div class="p-6 flex items-center justify-between">
+            <h1 class="text-xl font-bold gradient-text sidebar-text">FINANCEPRO</h1>
+            <button id="toggleSidebar" class="text-gray-400 hover:text-white"><i class="fas fa-bars"></i></button>
+        </div>
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+            <a href="/dashboard" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-th-large w-6"></i><span class="sidebar-text">Dashboard</span></a>
+            <a href="/income" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-wallet w-6"></i><span class="sidebar-text">Income</span></a>
+            <a href="/expense" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-receipt w-6"></i><span class="sidebar-text">Expense</span></a>
+            <a href="/accounts" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-university w-6"></i><span class="sidebar-text">Accounts</span></a>
+            <a href="/credit-cards" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-credit-card w-6"></i><span class="sidebar-text">Credit Cards</span></a>
+            <a href="/contacts" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-address-book w-6"></i><span class="sidebar-text">Contacts</span></a>
+            <a href="/report" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-chart-line w-6"></i><span class="sidebar-text">Reports</span></a>
+            <a href="/backup" class="sidebar-item flex items-center gap-4 p-3 rounded-xl"><i class="fas fa-database w-6"></i><span class="sidebar-text">Backup</span></a>
+            <a href="/admin" class="sidebar-item flex items-center gap-4 p-3 rounded-xl" id="adminLink" style="display: none;"><i class="fas fa-user-shield w-6"></i><span class="sidebar-text">Admin Panel</span></a>
+        </nav>
+        <div class="p-4 border-t border-white/10">
+            <a href="/profile" class="flex items-center gap-3 p-2 hover:bg-white/5 rounded-xl transition-colors">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User" class="w-10 h-10 rounded-full border-2 border-primary">
+                <div class="sidebar-text overflow-hidden">
+                    <p id="userName" class="font-semibold truncate">User Name</p>
+                    <p id="userRole" class="text-xs text-gray-400 capitalize">Role</p>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-8">
+        <header class="flex justify-between items-center mb-12">
+            <h2 class="text-3xl font-bold">User Profile</h2>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Profile Info -->
+            <div class="lg:col-span-2 glass p-8 rounded-3xl" data-aos="fade-right">
+                <h3 class="text-xl font-bold mb-6">Personal Information</h3>
+                <form id="profileForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Full Name</label>
+                            <input type="text" name="full_name" id="fullNameInput" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white focus:border-primary outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Phone Number</label>
+                            <input type="text" name="phone_number" id="phoneInput" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white focus:border-primary outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Occupation</label>
+                            <input type="text" name="occupation" id="occupationInput" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white focus:border-primary outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Used Purpose</label>
+                            <select name="used_purpose" id="purposeInput" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white focus:border-primary outline-none">
+                                <option value="Personal">Personal Finance</option>
+                                <option value="Business">Business Management</option>
+                                <option value="Both">Both</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Address</label>
+                        <textarea name="address" id="addressInput" class="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white focus:border-primary outline-none" rows="3"></textarea>
+                    </div>
+                    <button type="submit" id="saveBtn" class="px-8 py-3 bg-primary text-black font-bold rounded-xl hover:scale-105 transition-transform">SAVE CHANGES</button>
+                </form>
+            </div>
+
+            <!-- Profile Photo -->
+            <div class="glass p-8 rounded-3xl flex flex-col items-center" data-aos="fade-left">
+                <h3 class="text-xl font-bold mb-8 w-full">Profile Photo</h3>
+                <div class="relative group">
+                    <img id="profilePreview" src="https://ui-avatars.com/api/?name=User" class="w-48 h-48 rounded-full border-4 border-primary object-cover mb-6">
+                    <div class="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer" onclick="document.getElementById('photoInput').click()">
+                        <i class="fas fa-camera text-3xl"></i>
+                    </div>
+                </div>
+                <input type="file" id="photoInput" class="hidden" accept="image/*" onchange="uploadPhoto(this)">
+                <p class="text-gray-400 text-sm text-center">Click the photo to upload a new one.</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        AOS.init();
+
+        async function loadProfile() {
+            const res = await fetch('/api/user/profile');
+            const user = await res.json();
+            
+            document.getElementById('fullNameInput').value = user.full_name || '';
+            document.getElementById('phoneInput').value = user.phone_number || '';
+            document.getElementById('occupationInput').value = user.occupation || '';
+            document.getElementById('purposeInput').value = user.used_purpose || 'Personal';
+            document.getElementById('addressInput').value = user.address || '';
+            
+            if (user.profile_photo) {
+                document.getElementById('profilePreview').src = '/' + user.profile_photo;
+            }
+        }
+
+        document.getElementById('profileForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.innerText = 'SAVING...';
+            saveBtn.disabled = true;
+
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const res = await fetch('/api/user/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    alert('Profile updated successfully!');
+                    fetchUserProfile(); // Update sidebar
+                } else {
+                    throw new Error('Failed to update profile');
+                }
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                saveBtn.innerText = 'SAVE CHANGES';
+                saveBtn.disabled = false;
+            }
+        };
+
+        async function uploadPhoto(input) {
+            if (!input.files || !input.files[0]) return;
+            
+            const formData = new FormData();
+            formData.append('photo', input.files[0]);
+
+            try {
+                const res = await fetch('/api/user/profile-photo', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('profilePreview').src = '/' + data.photoPath;
+                    document.getElementById('userAvatar').src = '/' + data.photoPath;
+                    alert('Photo uploaded successfully!');
+                } else {
+                    throw new Error(data.error || 'Upload failed');
+                }
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        loadProfile();
+    </script>
+</body>
+</html>
